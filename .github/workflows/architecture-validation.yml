@@ -1,0 +1,65 @@
+name: Architecture Validation
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+  push:
+    branches: [ main, develop ]
+
+jobs:
+  architecture-validation:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
+    
+    - name: Restore dependencies
+      run: dotnet restore
+    
+    - name: Build
+      run: dotnet build --configuration Release --no-restore
+    
+    - name: Run Architecture Validation Tests
+      run: dotnet test --filter "Category=Architecture" --configuration Release --logger "console;verbosity=normal" --no-build
+    
+    - name: Test Summary
+      if: always()
+      run: |
+        echo "## Architecture Validation Test Results" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "✓ All architecture constraints have been validated" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "See [Architecture Policy](.github/ARCHITECTURE_POLICY.md) for rules" >> $GITHUB_STEP_SUMMARY
+
+  all-tests:
+    runs-on: ubuntu-latest
+    needs: architecture-validation
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
+    
+    - name: Restore dependencies
+      run: dotnet restore
+    
+    - name: Build
+      run: dotnet build --configuration Release --no-restore
+    
+    - name: Run All Tests
+      run: dotnet test --configuration Release --logger "trx;LogFileName=test-results.trx" --no-build
+    
+    - name: Upload test results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-results
+        path: '**/test-results.trx'

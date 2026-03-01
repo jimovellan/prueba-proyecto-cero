@@ -1,0 +1,34 @@
+root = true
+
+# Archivos C#
+[*.cs]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+# Respetar convenciones de C# y .NET
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# Archivo .sln
+[*.sln]
+indent_style = space
+indent_size = 2
+
+# Archivos JSON
+[*.json]
+indent_style = space
+indent_size = 2
+
+# Archivos XML
+[*.xml]
+indent_style = space
+indent_size = 2
+
+# Archivos CSPROJ
+[*.csproj]
+indent_style = space
+indent_size = 2
